@@ -24,7 +24,7 @@ class VerificationResult:
     confidence_score: int
     status_reason: str
     provider: str
-    verification_time_ms: int
+    verification_time_ms: float
     cached: bool
     smtp_checked: bool = True
     smtp_response_code: Optional[int] = None

@@ -49,7 +49,7 @@ class BounceLayer:
         headers = {
             "X-API-Key": self.api_key,
             "Content-Type": "application/json",
-            "User-Agent": "BounceLayer-Python-SDK/1.0.0",
+            "User-Agent": "BounceLayer-Python-SDK/1.0.3",
         }
 
         body = json.dumps(data).encode("utf-8") if data is not None else None
@@ -134,10 +134,13 @@ class BounceLayer:
         def __init__(self, client: "BounceLayer"):
             self._client = client
 
-        def analyze_risk(self, email_or_domain: str) -> dict:
-            """Analyze threat and disposable domain risk signals."""
-            key = "email" if "@" in email_or_domain else "domain"
-            return self._client._request("GET", f"/intelligence/risk?{key}={email_or_domain}")
+        def analyze_risk(self, email: str) -> dict:
+            """Analyze the risk of sending to one email address. Uses 1 credit."""
+            if "@" not in email:
+                raise BounceLayerError("analyze_risk needs a full email address, not a domain.")
+            return self._client._request(
+                "POST", "/intelligence/risk", data={"email": email.strip().lower()}
+            )
 
     @property
     def verify(self) -> _Verify:
